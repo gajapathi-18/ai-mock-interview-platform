@@ -1,0 +1,433 @@
+{
+  "info": {
+    "name": "AI Mock Interview Platform",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run requests 1-6 in order. The Start request stores sessionId and questionId in collection variables automatically."
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Client-Id",
+            "value": "{{clientId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "health"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "1. Start interview (generate first question)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Client-Id",
+            "value": "{{clientId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/interviews",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "interviews"
+          ]
+        },
+        "description": "Valid categories: JAVA, PYTHON, SQL, DSA, OOP, SPRING_BOOT, REACT, HTML_CSS, JAVASCRIPT, HR, MIXED. Difficulty: BEGINNER, INTERMEDIATE, ADVANCED. numberOfQuestions: 5, 10 or 15. mode: TEXT or VOICE.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category\": \"JAVA\",\n  \"difficulty\": \"BEGINNER\",\n  \"numberOfQuestions\": 5,\n  \"mode\": \"TEXT\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const j = pm.response.json();",
+              "pm.collectionVariables.set('sessionId', j.id);",
+              "pm.collectionVariables.set('questionId', j.currentQuestion.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Get interview",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Client-Id",
+            "value": "{{clientId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/interviews/{{sessionId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "interviews",
+            "{{sessionId}}"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "3. Submit answer (AI evaluation)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Client-Id",
+            "value": "{{clientId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/interviews/{{sessionId}}/answers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "interviews",
+            "{{sessionId}}",
+            "answers"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"questionId\": \"{{questionId}}\",\n  \"answer\": \"Java is a platform-independent, object-oriented language. The JVM runs bytecode, so the same program works on any OS.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "4. Next question (adaptive)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Client-Id",
+            "value": "{{clientId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/interviews/{{sessionId}}/next",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "interviews",
+            "{{sessionId}}",
+            "next"
+          ]
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('questionId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Complete interview (generate report)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Client-Id",
+            "value": "{{clientId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/interviews/{{sessionId}}/complete",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "interviews",
+            "{{sessionId}}",
+            "complete"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "6. Get report",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Client-Id",
+            "value": "{{clientId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/interviews/{{sessionId}}/report",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "interviews",
+            "{{sessionId}}",
+            "report"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "7. Interview history",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Client-Id",
+            "value": "{{clientId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/interviews",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "interviews"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "8. Delete interview",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-Client-Id",
+            "value": "{{clientId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/interviews/{{sessionId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "interviews",
+            "{{sessionId}}"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "Delete ALL my interviews",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-Client-Id",
+            "value": "{{clientId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/interviews",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "interviews"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "9. Dashboard statistics",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Client-Id",
+            "value": "{{clientId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/dashboard/stats",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "dashboard",
+            "stats"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "10. Performance analytics",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Client-Id",
+            "value": "{{clientId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/analytics/performance",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "analytics",
+            "performance"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "11. AI performance analysis",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Client-Id",
+            "value": "{{clientId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/analytics/ai-insights",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "analytics",
+            "ai-insights"
+          ]
+        },
+        "description": ""
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "clientId",
+      "value": "postman-demo-client"
+    },
+    {
+      "key": "sessionId",
+      "value": ""
+    },
+    {
+      "key": "questionId",
+      "value": ""
+    }
+  ]
+}

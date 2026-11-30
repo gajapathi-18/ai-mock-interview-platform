@@ -1,5 +1,5 @@
 import {
-  Coffee, Terminal, Database, Network, Boxes, Leaf, Atom, LayoutTemplate, Braces, Users, Shuffle,
+  Coffee, Terminal, Database, Network, Boxes, Leaf, Atom, LayoutTemplate, Braces, Users, Shuffle, FileText,
 } from 'lucide-react';
 
 export const CATEGORIES = [
@@ -14,6 +14,7 @@ export const CATEGORIES = [
   { key: 'JAVASCRIPT', label: 'JavaScript', icon: Braces, desc: 'ES6+, closures, async, the DOM', tone: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-500/15 dark:text-yellow-300' },
   { key: 'HR', label: 'HR Interview', icon: Users, desc: 'Behavioural and personality questions', tone: 'bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-500/15 dark:text-fuchsia-300' },
   { key: 'MIXED', label: 'Mixed Technical Interview', icon: Shuffle, desc: 'A bit of everything, like a real round', tone: 'bg-teal-100 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300' },
+  { key: 'RESUME', label: 'Resume Interview', icon: FileText, desc: 'Questions from your own resume & projects', tone: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' },
 ];
 
 export const DIFFICULTIES = [

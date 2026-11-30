@@ -47,6 +47,27 @@ async function request(path, { method = 'GET', body } = {}) {
   return data;
 }
 
+/** Uploads a PDF file (FormData) to the backend for text extraction. */
+async function uploadResume(file) {
+  const form = new FormData();
+  form.append('file', file);
+  let res;
+  try {
+    res = await fetch(`${BASE}/api/resume/parse`, {
+      method: 'POST',
+      headers: { 'X-Client-Id': getClientId() },
+      body: form,
+    });
+  } catch {
+    throw new ApiError('Cannot reach the server. Make sure the Spring Boot backend is running on port 8080.', 0);
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new ApiError(data?.message || `Resume upload failed (${res.status})`, res.status);
+  }
+  return data;
+}
+
 export const api = {
   health: () => request('/health'),
   dashboard: () => request('/dashboard/stats'),
@@ -57,8 +78,10 @@ export const api = {
   getInterview: (id) => request(`/interviews/${id}`),
   submitAnswer: (id, payload) => request(`/interviews/${id}/answers`, { method: 'POST', body: payload }),
   nextQuestion: (id) => request(`/interviews/${id}/next`, { method: 'POST' }),
+  askCoach: (id, message) => request(`/interviews/${id}/coach`, { method: 'POST', body: { message } }),
   completeInterview: (id) => request(`/interviews/${id}/complete`, { method: 'POST' }),
   getReport: (id) => request(`/interviews/${id}/report`),
   deleteInterview: (id) => request(`/interviews/${id}`, { method: 'DELETE' }),
   deleteAllInterviews: () => request('/interviews', { method: 'DELETE' }),
+  parseResume: (file) => uploadResume(file),
 };

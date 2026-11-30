@@ -44,6 +44,11 @@ public class InterviewService {
         if (!ALLOWED_QUESTION_COUNTS.contains(req.numberOfQuestions())) {
             throw new BadRequestException("numberOfQuestions must be 5, 10 or 15.");
         }
+        if (req.category() == InterviewCategory.RESUME) {
+            if (req.resumeText() == null || req.resumeText().isBlank()) {
+                throw new BadRequestException("resumeText is required when category is RESUME.");
+            }
+        }
         InterviewSession s = new InterviewSession();
         s.setClientId(clientId);
         s.setCategory(req.category());
@@ -52,6 +57,9 @@ public class InterviewService {
         s.setTotalQuestions(req.numberOfQuestions());
         s.setStatus(SessionStatus.IN_PROGRESS);
         s.setStartedAt(Instant.now());
+        if (req.resumeText() != null && !req.resumeText().isBlank()) {
+            s.setResumeText(req.resumeText());
+        }
 
         GeneratedQuestion first = ai.generateQuestion(s, 1);
         addQuestion(s, 1, first);
@@ -62,6 +70,14 @@ public class InterviewService {
     @Transactional(readOnly = true)
     public InterviewDTO get(String clientId, Long id) {
         return mapper.toInterviewDTO(find(clientId, id));
+    }
+
+    /** Answers a side question without updating interview state or the current question. */
+    public String askCoach(String clientId, Long id, String message) {
+        InterviewSession s = find(clientId, id);
+        requireInProgress(s);
+        InterviewQuestion current = s.getQuestions().get(s.getQuestions().size() - 1);
+        return ai.coach(s, current, message);
     }
 
     /** Evaluates the answer to a question with Gemini and stores the result. */

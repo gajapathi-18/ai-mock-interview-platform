@@ -4,6 +4,7 @@ import Layout from './components/Layout';
 import { useApp } from './context/AppContext';
 import Dashboard from './pages/Dashboard';
 import InterviewSetup from './pages/InterviewSetup';
+import ResumeSetup from './pages/ResumeSetup';
 import LiveInterview from './pages/LiveInterview';
 import Results from './pages/Results';
 import History from './pages/History';
@@ -51,6 +52,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route index element={<Dashboard />} />
           <Route path="setup" element={<InterviewSetup />} />
+          <Route path="resume" element={<ResumeSetup />} />
           <Route path="interview/:id" element={<LiveInterview />} />
           <Route path="report/:id" element={<Results />} />
           <Route path="history" element={<History />} />

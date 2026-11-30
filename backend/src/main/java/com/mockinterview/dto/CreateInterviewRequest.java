@@ -11,5 +11,7 @@ public record CreateInterviewRequest(
         @NotNull(message = "category is required") InterviewCategory category,
         @NotNull(message = "difficulty is required") Difficulty difficulty,
         @NotNull(message = "numberOfQuestions is required") @Min(1) @Max(50) Integer numberOfQuestions,
-        @NotNull(message = "mode is required") InterviewMode mode) {
+        @NotNull(message = "mode is required") InterviewMode mode,
+        /** Plain text extracted from the uploaded resume; only used when category == RESUME. */
+        String resumeText) {
 }

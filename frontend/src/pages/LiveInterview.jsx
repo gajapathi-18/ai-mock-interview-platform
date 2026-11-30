@@ -11,6 +11,7 @@ import { ErrorState, ProgressBar, ScoreRing, Skeleton, Spinner } from '../compon
 import { ConfirmDialog, Modal } from '../components/Modal';
 import FeedbackSections from '../components/FeedbackSections';
 import LoadingOverlay from '../components/LoadingOverlay';
+import InterviewCoach from '../components/InterviewCoach';
 
 export default function LiveInterview() {
   const { id } = useParams();
@@ -377,6 +378,7 @@ export default function LiveInterview() {
         onConfirm={discard}
         onCancel={() => setExitOpen(false)}
       />
+      {phase !== 'finishing' && <InterviewCoach interviewId={id} />}
     </div>
   );
 }

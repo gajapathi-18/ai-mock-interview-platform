@@ -49,6 +49,10 @@ public class InterviewSession {
     @Column(name = "overall_score")
     private Integer overallScore;
 
+    /** Extracted plain text from the uploaded resume (null when no resume was used). */
+    @Column(name = "resume_text", columnDefinition = "TEXT")
+    private String resumeText;
+
     @OneToMany(mappedBy = "session", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("orderIndex ASC")
     private List<InterviewQuestion> questions = new ArrayList<>();
@@ -82,6 +86,8 @@ public class InterviewSession {
     public void setDurationSeconds(Integer durationSeconds) { this.durationSeconds = durationSeconds; }
     public Integer getOverallScore() { return overallScore; }
     public void setOverallScore(Integer overallScore) { this.overallScore = overallScore; }
+    public String getResumeText() { return resumeText; }
+    public void setResumeText(String resumeText) { this.resumeText = resumeText; }
     public List<InterviewQuestion> getQuestions() { return questions; }
     public InterviewReport getReport() { return report; }
     public void setReport(InterviewReport report) { this.report = report; }

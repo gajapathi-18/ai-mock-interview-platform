@@ -1,6 +1,6 @@
 import colors from 'tailwindcss/colors';
 
-/** Design tokens: deep teal as the "interview room" brand colour, amber for highlights, slate ink. */
+/** Design tokens: vivid violet brand, amber highlights, and blue-violet dark surfaces. */
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
@@ -12,9 +12,9 @@ export default {
         display: ['"Bricolage Grotesque"', '"DM Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       colors: {
-        brand: colors.teal,
+        brand: colors.violet,
         accent: colors.amber,
-        ink: { 900: '#0b1217', 850: '#101a21', 800: '#15212a', 700: '#1e2d38' },
+        ink: { 900: '#0b0b18', 850: '#111225', 800: '#191b32', 700: '#292b49' },
       },
       keyframes: {
         'fade-up': {

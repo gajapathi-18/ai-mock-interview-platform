@@ -52,6 +52,13 @@ public class InterviewController {
         return service.next(ClientIds.require(clientId), id);
     }
 
+    /** Ask the optional interview coach without changing interview progress. */
+    @PostMapping("/{id}/coach")
+    public CoachResponse coach(@RequestHeader(CLIENT) String clientId, @PathVariable Long id,
+                               @Valid @RequestBody CoachRequest request) {
+        return new CoachResponse(service.askCoach(ClientIds.require(clientId), id, request.message()));
+    }
+
     /** Finish the interview and generate the report. */
     @PostMapping("/{id}/complete")
     public ReportDTO complete(@RequestHeader(CLIENT) String clientId, @PathVariable Long id) {

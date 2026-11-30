@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { BarChart3, History, LayoutDashboard, Menu, Moon, PlusCircle, Settings, Sun, X } from 'lucide-react';
+import { BarChart3, FileText, History, LayoutDashboard, Menu, Moon, PlusCircle, Settings, Sun, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/setup', label: 'New interview', icon: PlusCircle },
+  { to: '/resume', label: 'Resume interview', icon: FileText },
   { to: '/history', label: 'History', icon: History },
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
   { to: '/settings', label: 'Settings', icon: Settings },
@@ -14,7 +15,7 @@ const NAV = [
 function Brand() {
   return (
     <Link to="/" className="flex items-center gap-2.5 px-2" aria-label="MockMate AI home">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-700 text-white">
+      <span className="brand-mark flex h-9 w-9 items-center justify-center rounded-xl text-white">
         <svg viewBox="0 0 64 64" className="h-6 w-6" aria-hidden="true">
           <path d="M16 42V24l16 12 16-12v18" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
           <circle cx="50" cy="15" r="5" fill="#fbbf24" />
@@ -37,7 +38,7 @@ function NavList({ onNavigate }) {
           className={({ isActive }) =>
             `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
               isActive
-                ? 'bg-brand-700 text-white shadow-sm dark:bg-brand-600'
+                ? 'bg-gradient-to-r from-violet-700 via-violet-600 to-fuchsia-600 text-white shadow-md shadow-violet-950/20 dark:from-violet-600 dark:via-violet-600 dark:to-fuchsia-600'
                 : 'text-slate-600 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:bg-ink-800'
             }`
           }
@@ -63,7 +64,7 @@ export default function Layout() {
   return (
     <div className="min-h-screen">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white px-4 py-6 dark:border-ink-700 dark:bg-ink-850 lg:flex">
+      <aside className="sidebar-shell fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white px-4 py-6 dark:border-ink-700 dark:bg-ink-850 lg:flex">
         <Brand />
         <NavList />
         <div className="mt-auto rounded-xl bg-brand-50 p-4 text-xs text-brand-900 dark:bg-brand-500/10 dark:text-brand-100">
@@ -76,7 +77,7 @@ export default function Layout() {
       <div className={`fixed inset-0 z-40 lg:hidden ${open ? '' : 'pointer-events-none'}`} aria-hidden={!open}>
         <div className={`absolute inset-0 bg-slate-900/50 transition-opacity ${open ? 'opacity-100' : 'opacity-0'}`} onClick={() => setOpen(false)} />
         <aside
-          className={`absolute inset-y-0 left-0 w-72 bg-white px-4 py-6 shadow-xl transition-transform duration-200 dark:bg-ink-850 ${
+          className={`sidebar-shell absolute inset-y-0 left-0 w-72 bg-white px-4 py-6 shadow-xl transition-transform duration-200 dark:bg-ink-850 ${
             open ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
@@ -91,7 +92,7 @@ export default function Layout() {
       </div>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-slate-50/85 px-4 backdrop-blur dark:border-ink-700 dark:bg-ink-900/85 sm:px-8">
+        <header className="app-header sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/75 px-4 backdrop-blur-xl dark:border-ink-700/80 dark:bg-ink-900/75 sm:px-8">
           <button type="button" className="btn-ghost !p-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
             <Menu className="h-5 w-5" />
           </button>

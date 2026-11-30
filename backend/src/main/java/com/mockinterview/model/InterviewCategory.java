@@ -11,7 +11,8 @@ public enum InterviewCategory {
     HTML_CSS("HTML & CSS"),
     JAVASCRIPT("JavaScript"),
     HR("HR Interview"),
-    MIXED("Mixed Technical Interview");
+    MIXED("Mixed Technical Interview"),
+    RESUME("Resume Interview");
 
     private final String label;
 

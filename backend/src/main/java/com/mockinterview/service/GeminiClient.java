@@ -152,7 +152,9 @@ public class GeminiClient {
         return switch (status) {
             case 400 -> new AiServiceException("Gemini rejected the request (400). Check GEMINI_MODEL and your API key.", HttpStatus.BAD_GATEWAY);
             case 401, 403 -> new AiServiceException("The Gemini API key is invalid or does not have permission.", HttpStatus.BAD_GATEWAY);
-            case 404 -> new AiServiceException("Gemini model not found. Check GEMINI_MODEL in backend/.env.", HttpStatus.BAD_GATEWAY);
+            case 404 -> new AiServiceException(
+                    "Gemini could not find the configured model or this API key cannot access it. Check GEMINI_MODEL in backend/.env and confirm the model is available to the key's Google AI Studio project.",
+                    HttpStatus.BAD_GATEWAY);
             case 429 -> new AiServiceException("Gemini rate limit reached. Please wait a few seconds and try again.", HttpStatus.TOO_MANY_REQUESTS);
             default -> new AiServiceException("The Gemini service had a problem (HTTP " + status + "). Please try again.", HttpStatus.BAD_GATEWAY);
         };

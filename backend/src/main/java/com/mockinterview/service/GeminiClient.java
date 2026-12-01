@@ -65,7 +65,7 @@ public class GeminiClient {
     public JsonNode generateJson(String systemInstruction, String prompt, double temperature) {
         if (!isConfigured()) {
             throw new AiServiceException(
-                    "The Gemini API key is not configured on the server. Set GEMINI_API_KEY in backend/.env and restart the backend.",
+                    "The Gemini API key is not configured. Set GEMINI_API_KEY in the root .env when using Docker, or backend/.env when running locally, then restart the backend.",
                     HttpStatus.SERVICE_UNAVAILABLE);
         }
 
@@ -87,10 +87,14 @@ public class GeminiClient {
                 return parseResponse(raw);
             } catch (RestClientResponseException e) {
                 int status = e.getStatusCode().value();
-                log.warn("Gemini HTTP {} (attempt {}/{})", status, attempt + 1, maxRetries + 1);
-                last = mapHttpError(status);
+                String detail = providerErrorMessage(e.getResponseBodyAsString());
+                log.warn("Gemini HTTP {} (attempt {}/{}): {}", status, attempt + 1, maxRetries + 1, detail);
+                last = mapHttpError(status, detail);
                 if (status != 429 && status < 500) {
                     throw last; // 4xx other than 429 will not succeed on retry
+                }
+                if (status == 429 && isQuotaExhausted(detail)) {
+                    throw last; // Account quota will not recover by retrying this request.
                 }
             } catch (ResourceAccessException e) {
                 log.warn("Gemini network error (attempt {}/{}): {}", attempt + 1, maxRetries + 1, e.getMessage());
@@ -148,15 +152,41 @@ public class GeminiClient {
         return t.trim();
     }
 
-    private static AiServiceException mapHttpError(int status) {
+    private String providerErrorMessage(String responseBody) {
+        if (responseBody == null || responseBody.isBlank()) return "No error details were returned.";
+        try {
+            String message = mapper.readTree(responseBody).path("error").path("message").asText("").trim();
+            if (!message.isBlank()) return truncate(message, 400);
+        } catch (JsonProcessingException ignored) {
+            // Keep a short response excerpt for unexpected non-JSON provider errors.
+        }
+        return truncate(responseBody.replaceAll("\\s+", " ").trim(), 400);
+    }
+
+    private static String truncate(String value, int maxLength) {
+        return value.length() <= maxLength ? value : value.substring(0, maxLength) + "…";
+    }
+
+    private static boolean isQuotaExhausted(String detail) {
+        String normalized = detail.toLowerCase(java.util.Locale.ROOT);
+        return normalized.contains("quota exceeded")
+                || normalized.contains("exceeded your current quota")
+                || normalized.contains("quota limit");
+    }
+
+    private AiServiceException mapHttpError(int status, String detail) {
         return switch (status) {
-            case 400 -> new AiServiceException("Gemini rejected the request (400). Check GEMINI_MODEL and your API key.", HttpStatus.BAD_GATEWAY);
-            case 401, 403 -> new AiServiceException("The Gemini API key is invalid or does not have permission.", HttpStatus.BAD_GATEWAY);
+            case 400 -> new AiServiceException("Gemini rejected the request (HTTP 400): " + detail, HttpStatus.BAD_GATEWAY);
+            case 401, 403 -> new AiServiceException("Gemini denied the request (HTTP " + status + "): " + detail, HttpStatus.BAD_GATEWAY);
             case 404 -> new AiServiceException(
-                    "Gemini could not find the configured model or this API key cannot access it. Check GEMINI_MODEL in backend/.env and confirm the model is available to the key's Google AI Studio project.",
+                    "Gemini could not find or access model '" + model + "'. Check GEMINI_MODEL in the active environment file and confirm the model is available to the key's Google AI Studio project. Provider detail: " + detail,
                     HttpStatus.BAD_GATEWAY);
-            case 429 -> new AiServiceException("Gemini rate limit reached. Please wait a few seconds and try again.", HttpStatus.TOO_MANY_REQUESTS);
-            default -> new AiServiceException("The Gemini service had a problem (HTTP " + status + "). Please try again.", HttpStatus.BAD_GATEWAY);
+            case 429 -> new AiServiceException(
+                    (isQuotaExhausted(detail)
+                            ? "Gemini quota is exhausted. Wait for the quota to reset, enable billing/increase quota, or configure GROQ_API_KEY as a fallback. Provider detail: "
+                            : "Gemini rate limit reached; wait briefly and retry. Provider detail: ") + detail,
+                    HttpStatus.TOO_MANY_REQUESTS);
+            default -> new AiServiceException("The Gemini service returned HTTP " + status + ": " + detail, HttpStatus.BAD_GATEWAY);
         };
     }
 

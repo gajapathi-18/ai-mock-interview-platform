@@ -148,7 +148,7 @@ The backend reads environment variables or a `.env` file in its working director
 | Variable | Purpose | Default |
 |---|---|---|
 | `GEMINI_API_KEY` | Gemini API key | unset |
-| `GEMINI_MODEL` | Gemini model name | `gemini-3.8-flash` |
+| `GEMINI_MODEL` | Gemini model name | `gemini-3.5-flash-lite` |
 | `GROQ_API_KEY` | Optional Groq fallback API key | unset |
 | `GROQ_MODEL` | Groq fallback model | `openai/gpt-oss-20b` |
 | `DB_URL` | JDBC connection URL | Local MySQL on port 3306 |

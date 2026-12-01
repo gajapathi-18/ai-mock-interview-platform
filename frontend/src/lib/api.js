@@ -37,7 +37,7 @@ async function request(path, { method = 'GET', body } = {}) {
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError('Cannot reach the server. Make sure the Spring Boot backend is running on port 8080.', 0);
+    throw new ApiError('Cannot reach the API. Check that the deployment has its API and database configured.', 0);
   }
   if (res.status === 204) return null;
   const data = await res.json().catch(() => null);
@@ -59,7 +59,7 @@ async function uploadResume(file) {
       body: form,
     });
   } catch {
-    throw new ApiError('Cannot reach the server. Make sure the Spring Boot backend is running on port 8080.', 0);
+    throw new ApiError('Cannot reach the API. Check that the deployment has its API and database configured.', 0);
   }
   const data = await res.json().catch(() => null);
   if (!res.ok) {

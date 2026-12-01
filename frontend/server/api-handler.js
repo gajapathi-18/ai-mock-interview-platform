@@ -334,8 +334,15 @@ export default async function handler(req, res) {
       if(start<0||end<0) return send(400,{message:'Upload a PDF file.'});
       const file=Buffer.from(payload.slice(start+4,end),'latin1'); if(file.length>5*1024*1024) return send(400,{message:'Resume PDF must be smaller than 5 MB.'});
       if(!payload.slice(0,start).toLowerCase().includes('application/pdf')) return send(400,{message:'Only PDF files are accepted.'});
+      // Load pdf-parse's bundled worker (and its Node canvas globals) before
+      // parsing. The inline worker avoids relying on a file path omitted by
+      // Vercel's serverless function packaging.
+      const { getData }=await import('pdf-parse/worker');
       const { PDFParse } = await import('pdf-parse');
-      const parser=new PDFParse({data:file}); const parsed=await parser.getText(); await parser.destroy();
+      PDFParse.setWorker(getData());
+      const parser=new PDFParse({data:file});
+      let parsed;
+      try { parsed=await parser.getText(); } finally { await parser.destroy(); }
       const text=parsed.text.trim(); if(text.length<100) return send(400,{message:'Could not extract enough text. Upload a text-based PDF.'});
       return send(200,{text,charCount:text.length});
     }
